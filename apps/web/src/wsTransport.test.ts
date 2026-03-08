@@ -14,10 +14,12 @@ class MockWebSocket {
   static readonly CLOSED = 3;
 
   readyState = MockWebSocket.CONNECTING;
+  readonly url: string;
   readonly sent: string[] = [];
   private readonly listeners = new Map<WsEventType, Set<WsListener>>();
 
-  constructor(_url: string) {
+  constructor(url: string) {
+    this.url = url;
     sockets.push(this);
   }
 
@@ -70,7 +72,14 @@ beforeEach(() => {
   Object.defineProperty(globalThis, "window", {
     configurable: true,
     value: {
-      location: { hostname: "localhost", port: "3020" },
+      location: {
+        protocol: "http:",
+        host: "localhost:3020",
+        hostname: "localhost",
+        port: "3020",
+        search: "",
+        origin: "http://localhost:3020",
+      },
       desktopBridge: undefined,
     },
   });
@@ -169,6 +178,30 @@ describe("WsTransport", () => {
       issue: expect.stringContaining("SchemaError: Expected string, got 42"),
       raw: '{"type":"push","channel":42,"data":{"bad":true}}',
     });
+
+    transport.dispose();
+  });
+
+  it("uses wss and forwards the page token for same-origin browser connections", () => {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: {
+          protocol: "https:",
+          host: "demo.ngrok.app",
+          hostname: "demo.ngrok.app",
+          port: "",
+          search: "?token=secret-token",
+          origin: "https://demo.ngrok.app",
+        },
+        desktopBridge: undefined,
+      },
+    });
+
+    const transport = new WsTransport();
+    const socket = getSocket();
+
+    expect(socket.url).toBe("wss://demo.ngrok.app/?token=secret-token");
 
     transport.dispose();
   });
