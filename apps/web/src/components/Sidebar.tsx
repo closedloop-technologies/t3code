@@ -35,7 +35,6 @@ import { serverConfigQueryOptions } from "../lib/serverReactQuery";
 import { readNativeApi } from "../nativeApi";
 import { type DraftThreadEnvMode, useComposerDraftStore } from "../composerDraftStore";
 import { selectThreadTerminalState, useTerminalStateStore } from "../terminalStateStore";
-import { resolveWsHttpOrigin } from "../wsUrl";
 import { toastManager } from "./ui/toast";
 import {
   getArm64IntelBuildWarningDescription,
