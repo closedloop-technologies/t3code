@@ -38,13 +38,33 @@ export class WsTransport {
     // In dev mode, VITE_WS_URL points to the server's WebSocket endpoint.
     // In production, the page is served by the WS server on the same host:port.
     const envUrl = import.meta.env.VITE_WS_URL as string | undefined;
-    this.url =
+    let computedUrl =
       url ??
       (bridgeUrl && bridgeUrl.length > 0
         ? bridgeUrl
         : envUrl && envUrl.length > 0
           ? envUrl
           : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.hostname}:${window.location.port}`);
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get("token");
+      if (urlToken) {
+        localStorage.setItem("t3code_auth_token", urlToken);
+      }
+      const token = urlToken || localStorage.getItem("t3code_auth_token");
+      if (token) {
+        const urlObj = new URL(computedUrl);
+        if (!urlObj.searchParams.has("token")) {
+          urlObj.searchParams.set("token", token);
+          computedUrl = urlObj.toString();
+        }
+      }
+    } catch {
+      // Ignore URL parsing errors
+    }
+
+    this.url = computedUrl;
     this.connect();
   }
 

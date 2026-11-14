@@ -262,10 +262,19 @@ const makeServerProgram = (input: CliInput) =>
         ? `http://${formatHostForUrl(config.host)}:${config.port}`
         : localUrl;
     const { authToken, devUrl, ...safeConfig } = config;
+    
+    // Construct the accessible URL for the user to copy-paste
+    const targetUrlObj = new URL(devUrl?.toString() ?? bindUrl);
+    if (authToken) {
+      targetUrlObj.searchParams.set("token", authToken);
+    }
+    const fullTargetUrl = targetUrlObj.toString();
+
     yield* Effect.logInfo("T3 Code running", {
       ...safeConfig,
       devUrl: devUrl?.toString(),
       authEnabled: Boolean(authToken),
+      connectUrl: fullTargetUrl,
     });
 
     if (!config.noBrowser) {
@@ -277,6 +286,8 @@ const makeServerProgram = (input: CliInput) =>
           }),
         ),
       );
+    } else {
+      yield* Effect.logInfo(`Server ready! Open the following URL on your device:\n\n  ${fullTargetUrl}\n`);
     }
 
     return yield* stopSignal;

@@ -1,9 +1,15 @@
+import fs from "node:fs";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import { CliConfig, t3Cli } from "./main";
+
+if (fs.existsSync(".env")) {
+  process.loadEnvFile(".env");
+}
+
 import { OpenLive } from "./open";
 import { Command } from "effect/unstable/cli";
 import { version } from "../package.json" with { type: "json" };
